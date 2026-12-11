@@ -10,6 +10,8 @@
 
 Resonite のワールド・アイテムの制作で使う、Blender・制作系のエージェント用スキルを置くリポジトリです。
 
+制作の種類の選び方、素材やツールの作り方、Resonite での確認は [ワールド・アイテム制作ガイド](docs/production-guide.md) を参照してください。
+
 | スキル | 内容 |
 |---|---|
 | `blender-modeler` | Blender での汎用のメッシュモデリング。blockout、モディファイアの構成、整理、寸法・原点の決め方 |
@@ -37,6 +39,7 @@ Resonite のワールド・アイテムの制作で使う、Blender・制作系�
 .agents/skills/references/blender-skills-sources.json    # 出典の記録
 .claude/skills/<name> -> ../../.agents/skills/<name>      # Claude Code 用の相対 symlink（スキルごと）
 .claude/skills/references -> ../../.agents/skills/references  # Claude Code 用の相対 symlink（共有の参照文書）
+docs/production-guide.md                                 # ワールド・アイテム制作ガイド
 scripts/verify.sh                                         # 検証入口
 scripts/check_skills.py                                   # 構造の検査（「内容」の表・実体・symlink・相対リンク・出典の対応）
 ```
