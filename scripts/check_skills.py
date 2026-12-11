@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.14"
+# dependencies = ["markdown-it-py==4.3.0"]
+# ///
 """Structural checks for the skills under .agents/skills.
 
-Run with: uv run --no-project --python 3.14 python scripts/check_skills.py
+Run with: uv run --no-project --python 3.14 scripts/check_skills.py
 A broken layout does not fail any runtime loudly: a skill simply stops loading,
 a reference stops resolving or provenance goes missing. These checks catch that.
 """
@@ -12,6 +16,9 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
+
+from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / ".agents" / "skills"
@@ -21,13 +28,7 @@ SOURCES = SKILLS / REFERENCES / "blender-skills-sources.json"
 LICENSE = SKILLS / REFERENCES / "blender-skills-LICENSE.txt"
 # Skills that are not derived from arjun988/blender-skills and have no provenance entry.
 NOT_DERIVED = frozenset({"meshy-resoloop"})
-# Inline link: ](destination "optional title"); destination may be wrapped in <...>.
-INLINE_LINK = re.compile(
-    r"\]\(\s*(<[^<>\n]*>|[^)\s]+)"
-    r"(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?\s*\)"
-)
-# Reference definition: [label]: destination "optional title". A label starting with ^ is a footnote.
-REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)", re.MULTILINE)
+MARKDOWN = MarkdownIt("commonmark")
 TABLE_NAME = re.compile(r"^\|\s*`([^`]+)`\s*\|")
 
 
@@ -104,9 +105,22 @@ def check_links(errors: list[str], skills: set[str]) -> None:
 
 
 def link_targets(text: str) -> list[str]:
-    targets = [m.group(1) for m in INLINE_LINK.finditer(text)]
-    targets += [m.group(1) for m in REFERENCE_DEFINITION.finditer(text)]
-    return [t[1:-1] if t.startswith("<") and t.endswith(">") else t for t in targets]
+    """Destinations of links, images and reference definitions, as CommonMark parses them."""
+    env: dict = {}
+    targets: list[str] = []
+
+    def walk(tokens) -> None:
+        for token in tokens:
+            if token.type == "link_open":
+                targets.append(str(token.attrGet("href")))
+            elif token.type == "image":
+                targets.append(str(token.attrGet("src")))
+            if token.children:
+                walk(token.children)
+
+    walk(MARKDOWN.parse(text, env))
+    targets += [str(reference["href"]) for reference in env.get("references", {}).values()]
+    return [unquote(target) for target in targets]
 
 
 def check_relative_links(errors: list[str]) -> None:
