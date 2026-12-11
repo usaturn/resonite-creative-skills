@@ -26,8 +26,8 @@ INLINE_LINK = re.compile(
     r"\]\(\s*(<[^<>\n]*>|[^)\s]+)"
     r"(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?\s*\)"
 )
-# Reference definition: [label]: destination "optional title"
-REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)", re.MULTILINE)
+# Reference definition: [label]: destination "optional title". A label starting with ^ is a footnote.
+REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)", re.MULTILINE)
 TABLE_NAME = re.compile(r"^\|\s*`([^`]+)`\s*\|")
 
 
