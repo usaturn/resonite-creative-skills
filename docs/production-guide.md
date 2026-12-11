@@ -54,7 +54,7 @@ world・item の作成は [agent-workspace の repo-create の種類一覧](http
 1. 誰がどこで使い、どんな入力がどんな変化を起こせばよいか決めます。壁に固定する操作盤のようにワールド固有の参照を持つ機構は world に、持ち出して装備する道具は item に置きます。ツールごとの宣言、所有キー、ルートと state を分けます。
 2. 装備ツールでは、把持・装備の入口と装備中の操作に必要な構成を item のルート内にまとめます。まず一つの操作を作り、装備して結果を見てから、解除と再装備でも意図した状態になるか試します。
 3. 操作 UI は Canvas と操作要素を宣言し、新しいボタン等の標準の配線には `$recipe` を使います。代表の操作を一つ作って、実際に押したときに処理が動き、利用者に結果が表示される順で確認します。 [resonite-uix](https://github.com/orange3134/resoloop/blob/v0.2.0/skills/codex/resonite-uix/SKILL.md)
-4. 既存の Component で表現しにくい挙動は、`flux/` の `.pg` に ProtoFlux のソースを置きます。装備や UI の入力、処理、表示・音・状態の出力をつなぎ、保存して残す値と操作のたびに初期化する値を決めます。`resoloop flux check flux/tool.pg` で診断を確認し、`resoloop flux build flux/tool.pg` でビルドします。検証用のセッションと親 Slot を特定し、作品の運用と同梱スキルに沿って Flux モジュールを反映します。Slot・Component 宣言の反映は作品の studio 手順に従います。 [resonite-flux](https://github.com/orange3134/resoloop/blob/v0.2.0/skills/codex/resonite-flux/SKILL.md)
+4. 既存の Component で表現しにくい挙動は、`flux/` の `.pg` に ProtoFlux のソースを置きます。装備や UI の入力、処理、表示・音・状態の出力をつなぎ、保存して残す値と操作のたびに初期化する値を決めます。モジュール名は英大文字で始め、拡張子を除いたファイル名と一致させます。たとえば `flux/Tool.pg` の宣言は `module Tool` です。`resoloop flux check flux/Tool.pg` で診断を確認し、`resoloop flux build flux/Tool.pg` でビルドします。検証用のセッションと親 Slot を特定し、作品の運用と同梱スキルに沿って Flux モジュールを反映します。Slot・Component 宣言の反映は作品の studio 手順に従います。 [resonite-flux](https://github.com/orange3134/resoloop/blob/v0.2.0/skills/codex/resonite-flux/SKILL.md)
 5. 検証対象を専用の親 Slot（たとえば `ResoLoop_Test_Lamp`）の下に置きます。改修を反映するときは装備を解除し、対象を確かめます。`tool_slot`、`canvas_slot` は監査したい実際のルート、`tool_state` はその制作宣言に対応する state です。監査で構成を確認したあと、実際に装備・押下して動作を確認します。
 
    ```bash
