@@ -21,7 +21,13 @@ SOURCES = SKILLS / REFERENCES / "blender-skills-sources.json"
 LICENSE = SKILLS / REFERENCES / "blender-skills-LICENSE.txt"
 # Skills that are not derived from arjun988/blender-skills and have no provenance entry.
 NOT_DERIVED = frozenset({"meshy-resoloop"})
-LINK = re.compile(r"\]\(([^)\s]+)\)")
+# Inline link: ](destination "optional title"); destination may be wrapped in <...>.
+INLINE_LINK = re.compile(
+    r"\]\(\s*(<[^<>\n]*>|[^)\s]+)"
+    r"(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?\s*\)"
+)
+# Reference definition: [label]: destination "optional title"
+REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)", re.MULTILINE)
 TABLE_NAME = re.compile(r"^\|\s*`([^`]+)`\s*\|")
 
 
@@ -97,9 +103,15 @@ def check_links(errors: list[str], skills: set[str]) -> None:
             errors.append(f".claude/skills/{name}: must be a symlink to {target}")
 
 
+def link_targets(text: str) -> list[str]:
+    targets = [m.group(1) for m in INLINE_LINK.finditer(text)]
+    targets += [m.group(1) for m in REFERENCE_DEFINITION.finditer(text)]
+    return [t[1:-1] if t.startswith("<") and t.endswith(">") else t for t in targets]
+
+
 def check_relative_links(errors: list[str]) -> None:
     for path in sorted(SKILLS.rglob("*.md")):
-        for target in LINK.findall(path.read_text(encoding="utf-8")):
+        for target in link_targets(path.read_text(encoding="utf-8")):
             if "://" in target or target.startswith(("#", "mailto:")):
                 continue
             relative = target.split("#", 1)[0]
